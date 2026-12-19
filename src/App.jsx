@@ -1,8 +1,8 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
+import TextType from "@/components/TextType"
 import { Button } from "@/components/ui/button"
 import GooeyNav from "@/components/GooeyNav"
 import InfiniteMenu from "@/components/InfiniteMenu"
-import TextType from "@/components/TextType"
 import {
   ArrowRight,
   ArrowUpRight,
@@ -33,12 +33,6 @@ const navItems = [
 ]
 
 const desktopNavItems = navItems.slice(1)
-
-const metrics = [
-  { value: "03", label: "featured builds" },
-  { value: "2021", label: "started IT at CIT-U" },
-  { value: "Cebu", label: "open to remote work" },
-]
 
 const stackMarqueeItems = [
   { label: "React", icon: "react" },
@@ -92,50 +86,29 @@ const projects = [
   {
     id: "01",
     title: "CIT NurseTracer",
-    type: "Live system",
-    role: "Full-stack developer",
-    period: "2025",
-    tags: ["healthcare", "operations", "dashboard", "featured"],
-    previewTone: "violet",
+    role: "CIT-U nursing alumni survey",
+    tags: ["education", "survey", "featured"],
+    image: "/projects/cit-nursetracer-consent.jpg",
+    caption: "CIT-U survey · Privacy and consent",
     description:
-      "A ward-assignment app that makes nursing handoffs easier to follow than scattered chat updates.",
-    problem:
-      "Assignments were being tracked informally, which made it easy to lose context during a shift handoff.",
-    features: [
-      "Shift and ward assignment views",
-      "Role-based access for staff",
-      "Searchable activity history",
-      "Mobile-friendly bedside layout",
-    ],
-    takeaway:
-      "The biggest wins came from readable labels, sensible defaults, and reducing taps during stressful moments.",
-    tech: ["React", "Tailwind", "Vercel"],
+      "CIT-U nursing graduates can review how their responses will be used and give informed consent before starting the alumni survey.",
+    tech: ["Vercel"],
+    linkLabel: "View survey",
     link: "https://citnursetracer.vercel.app/",
     github: "",
   },
   {
     id: "02",
     title: "Synapse UI",
-    type: "Open source",
-    role: "Component system",
-    period: "2025",
-    tags: ["ui kit", "frontend", "design system", "featured"],
-    previewTone: "amber",
+    role: "Contributor",
+    tags: ["collaboration", "AI", "featured"],
+    image: "/projects/synapse-repository.jpg",
+    caption: "GitHub repository · princeprog/synapse-ui",
     description:
-      "A reusable component kit for React projects so I am not redesigning basic interface patterns from scratch every time.",
-    problem:
-      "Starting fresh on every project meant rebuilding the same primitives with slight inconsistencies.",
-    features: [
-      "Composable components with sane defaults",
-      "Keyboard-friendly interactions",
-      "Theming with CSS variables",
-      "Usage examples for quick reuse",
-    ],
-    takeaway:
-      "Choosing strong defaults is harder than exposing more props. Every option becomes something to support later.",
-    tech: ["React", "Tailwind", "Components"],
+      "A Next.js workspace for team chat and shared documents. The repository describes AI tools for summarizing discussions and extracting tasks.",
+    tech: ["Next.js", "TypeScript"],
+    linkLabel: "View repository",
     link: "https://github.com/princeprog/synapse-ui",
-    github: "https://github.com/princeprog/synapse-ui",
   },
   {
     id: "03",
@@ -144,7 +117,9 @@ const projects = [
     role: "Full-stack developer",
     period: "2025",
     tags: ["analytics", "scoring", "platform", "featured"],
-    previewTone: "emerald",
+    image: "/projects/poultry-prophet-landing.jpg",
+    caption: "Poultry Prophet · Public landing page",
+    linkLabel: "Visit website",
     description:
       "A breeding-management platform for game fowl operations that tracks bird development and computes readiness scores.",
     problem:
@@ -158,7 +133,8 @@ const projects = [
     takeaway:
       "Keeping the scoring logic on the back end made the system easier to trust, test, and reason about.",
     tech: ["Next.js", "React", "Spring Boot", "Postgres"],
-    link: "https://github.com/VincentPaul434/poultry-prophet-frontend",
+    link: "https://poultry-prophet.vercel.app/",
+    frontend: "https://github.com/VincentPaul434/poultry-prophet-frontend",
     github: "https://github.com/VincentPaul434/poultry-prophet-backend",
   },
 ]
@@ -361,64 +337,75 @@ function Header() {
 }
 
 function HeroSection() {
+  const name = "Vincent Paul\nDumangcas"
+  const [reduceMotion, setReduceMotion] = useState(
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  )
+
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const update = () => setReduceMotion(preference.matches)
+    preference.addEventListener("change", update)
+    return () => preference.removeEventListener("change", update)
+  }, [])
+
+  function followHeroLink(event) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return
+    const header = document.querySelector(".site-header")
+    if (!header) return
+
+    // Keep native fragment navigation and its keyboard focus behavior.
+    // Only offset this jump, since the mobile header wraps to multiple rows.
+    const viewport = document.documentElement.style
+    const previous = viewport.scrollPaddingTop
+    viewport.scrollPaddingTop = header.offsetHeight + "px"
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      viewport.scrollPaddingTop = previous
+    }))
+  }
+
   return (
-    <section id="top" className="hero-section">
-      <div className="hero-grid-bg" aria-hidden="true" />
-
-      <div className="content-shell hero-shell">
-        <Reveal className="hero-kicker-row">
-          <span className="status-dot" aria-hidden="true" />
-          <span>Cebu-based IT student building practical web apps</span>
-        </Reveal>
-
-        <Reveal delay={80} className="hero-stage">
-          <TextType
-            as="h1"
-            className="hero-name"
-            text={"Vincent Paul\nDumangcas"}
-            typingSpeed={90}
-            initialDelay={240}
-            pauseDuration={2200}
-            deletingSpeed={40}
-            loop={false}
-            showCursor
-            cursorCharacter="_"
-            cursorClassName="hero-name-cursor"
-            startOnVisible
-            variableSpeed={{ min: 70, max: 120 }}
-          />
-
-        </Reveal>
-
-        <Reveal delay={160} className="hero-bottom">
-          <div className="hero-summary">
-            <p>
-              I build web apps from the database to the browser, with a strong pull toward clean
-              structure, useful interfaces, and work that feels grounded in real use.
-            </p>
-          </div>
-
+    <section id="top" className="hero-section" aria-labelledby="hero-name">
+      <div className="hero-shell">
+        <img
+          className="hero-portrait"
+          src="/hero-portrait.jpg"
+          alt="Vincent Paul Dumangcas"
+          width="389"
+          height="389"
+        />
+        <div className="hero-details">
           <div className="hero-actions">
-            <Button asChild className="hero-primary">
-              <a href="#projects">
-                See projects
-                <ArrowRight className="h-4 w-4" />
-              </a>
-            </Button>
-            <Button asChild variant="outline" className="hero-secondary">
-              <a href="#contact">Let&apos;s talk</a>
-            </Button>
+            <a href="#projects" onClick={followHeroLink}>
+              See projects <ArrowRight aria-hidden="true" />
+            </a>
+            <a href="#contact" onClick={followHeroLink}>
+              Let&apos;s talk
+            </a>
           </div>
-        </Reveal>
-
-        <Reveal delay={220} className="hero-metrics">
-          {metrics.map((item) => (
-            <div key={item.label} className="metric-card">
-              <span className="metric-value">{item.value}</span>
-              <span className="metric-label">{item.label}</span>
-            </div>
-          ))}
-        </Reveal>
+          <p><a href="#about" onClick={followHeroLink}>Based in Cebu</a><br />Open to remote work</p>
+        </div>
+        <div className="hero-stage">
+          <p className="hero-role">Frontend Developer</p>
+          <h1 id="hero-name" className="hero-name">
+            <span className={reduceMotion ? undefined : "hero-name-guide"}>{name}</span>
+            {!reduceMotion && (
+              <TextType
+                as="span"
+                aria-hidden="true"
+                className="hero-typing"
+                text={name}
+                typingSpeed={90}
+                initialDelay={240}
+                loop={false}
+                cursorCharacter="_"
+                cursorClassName="hero-name-cursor"
+                startOnVisible
+                variableSpeed={{ min: 70, max: 120 }}
+              />
+            )}
+          </h1>
+        </div>
       </div>
     </section>
   )
@@ -537,33 +524,19 @@ function SkillsSection() {
 
 function ProjectPreview({ project, reverse = false }) {
   return (
-    <div className={`project-preview-stack ${reverse ? "is-reverse" : ""} tone-${project.previewTone}`}>
+    <figure className={`project-preview-stack ${reverse ? "is-reverse" : ""}`}>
       <div className="project-preview-card layer-back" aria-hidden="true" />
       <div className="project-preview-card layer-mid" aria-hidden="true" />
-      <div className="project-preview-card layer-front">
-        <div className="preview-topbar">
-          <span className="preview-dot" />
-          <span className="preview-dot" />
-          <span className="preview-dot" />
-          <span className="preview-url">vincent.dev/{project.id}</span>
-        </div>
-        <div className="preview-body">
-          <div className="preview-hero">
-            <div className="preview-kicker">{project.title}</div>
-            <div className="preview-title-line" />
-            <div className="preview-title-line short" />
-            <div className="preview-action-line" />
-          </div>
-          <div className="preview-grid">
-            <div className="preview-block tall" />
-            <div className="preview-column">
-              <div className="preview-block" />
-              <div className="preview-block" />
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+      <img
+        className="project-preview-card layer-front"
+        src={project.image}
+        alt={project.caption}
+        width="1280"
+        height="800"
+        loading="lazy"
+      />
+      <figcaption>{project.caption}</figcaption>
+    </figure>
   )
 }
 
@@ -630,10 +603,16 @@ function ProjectsSection() {
                       rel="noopener noreferrer"
                       className="project-inline-link offset-hover-button"
                     >
-                      Visit project
+                      {project.linkLabel}
                       <ArrowUpRight className="h-4 w-4" />
                     </a>
 
+                    {project.frontend && (
+                      <a href={project.frontend} target="_blank" rel="noopener noreferrer" className="project-inline-link muted offset-hover-button">
+                        Frontend
+                        <Github className="h-4 w-4" />
+                      </a>
+                    )}
                     {project.github ? (
                       <a
                         href={project.github}
@@ -641,7 +620,7 @@ function ProjectsSection() {
                         rel="noopener noreferrer"
                         className="project-inline-link muted offset-hover-button"
                       >
-                        Source
+                        Backend
                         <Github className="h-4 w-4" />
                       </a>
                     ) : null}
